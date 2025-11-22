@@ -152,6 +152,222 @@ Vary: Accept
     ]
 }
 ```
+## Authentication API
+
+### `POST /api/login/`
+
+Log in to the website, it returns success if the credentials are correct and the account has been approved by an admin.
+
+```
+HTTP 200 OK
+
+Allow: POST, OPTIONS
+
+Content-Type: application/json
+
+Vary: Accept
+```
+
+```json
+{
+    "detail": "Login successful"
+}
+```
+
+Returns 400 Bad Request if the username/password is not valid, or 403 Forbidden if the account is pending admin approval.
+
+### `POST /api/register/`
+
+Sign up for the website, it returns HTTP 201 (created) if the username and password are valid and awaiting confirmation from an administrator.
+
+```
+HTTP 201 Created
+
+Allow: OPTIONS, POST
+
+Content-Type: application/json
+
+Vary: Accept
+```
+
+```json
+{
+    "detail": "Registration successful, pending admin approval"
+}
+```
+
+**Username Restrictions:**
+- The username "admin" (case-insensitive) is reserved and cannot be used for registration.
+
+**Error Responses:**
+
+Returns 400 Bad Request if:
+- Missing required fields (`username`, `password`, or `confirm_password`)
+- Username is "admin" (case-insensitive) → `{"detail": "This username is invalid and cannot be used."}`
+- Passwords do not match → `{"detail": "Passwords do not match"}`
+- Invalid username format → `{"detail": "Invalid username"}`
+- Invalid GitHub URL → `{"detail": "Invalid GitHub URL"}` or a specific error message
+- Username already taken → `{"detail": "Username already taken"}`
+
+Returns 500 Internal Server Error upon internal failures during registration.
+
+## Authors API
+
+### `GET /api/authors/`
+
+Gets the list of all authors on the application
+
+```
+HTTP 200 OK
+
+Allow: GET, OPTIONS
+
+Content-Type: application/json
+
+Vary: Accept
+```
+
+```json
+{
+    "page_number": 1,
+    "size": 50,
+    "count": 2,
+    "type": "authors",
+    "authors": [
+        {
+            "type": "author",
+            "id": "http://127.0.0.1:8000/api/authors/57006192-4dbb-4424-a28e-e97a11f6efd4",
+            "host": "http://127.0.0.1:8000/api/",
+            "displayName": "AnotherNewAuthor",
+            "github": "",
+            "profileImage": "",
+            "web": "http://127.0.0.1:8000/authors/57006192-4dbb-4424-a28e-e97a11f6efd4",
+            "description": "",
+            "followers_count": 0,
+            "friends_count": 0,
+            "followings_count": 1,
+            "entries_count": 0
+        },
+        {
+            "type": "author",
+            "id": "http://127.0.0.1:8000/api/authors/d2d5d357-fb3e-4120-a635-fe0203815f59",
+            "host": "http://127.0.0.1:8000/api/",
+            "displayName": "newestguy",
+            "github": "",
+            "profileImage": "https://4vector.com/i/free-vector-default-profile-picture_099397_Default_Profile_Picture.png",
+            "web": "http://127.0.0.1:8000/authors/d2d5d357-fb3e-4120-a635-fe0203815f59",
+            "description": "",
+            "followers_count": 1,
+            "friends_count": 0,
+            "followings_count": 0,
+            "entries_count": 2
+        }
+    ]
+}
+```
+
+## Single Authors API
+
+### `GET /api/authors/{author_serial}/`
+
+Get a specific author in the application
+
+```
+HTTP 200 OK
+
+Allow: GET, OPTIONS
+
+Content-Type: application/json
+
+Vary: Accept
+```
+
+```json
+ {
+            "type": "author",
+            "id": "http://127.0.0.1:8000/api/authors/57006192-4dbb-4424-a28e-e97a11f6efd4",
+            "host": "http://127.0.0.1:8000/api/",
+            "displayName": "AnotherNewAuthor",
+            "github": "",
+            "profileImage": "",
+            "web": "http://127.0.0.1:8000/authors/57006192-4dbb-4424-a28e-e97a11f6efd4",
+            "description": "",
+            "followers_count": 0,
+            "friends_count": 0,
+            "followings_count": 1,
+            "entries_count": 0
+        }
+```
+
+### `PUT /api/authors/{author_serial}/`
+
+Updates a specific author in the application
+
+```
+upon successful updates:
+```
+
+```
+HTTP 200 OK
+
+Allow: PUT, GET, OPTIONS
+
+Content-Type: application/json
+
+Vary: Accept
+```
+
+```json
+{
+            "type": "author",
+            "id": "http://127.0.0.1:8000/api/authors/d2d5d357-fb3e-4120-a635-fe0203815f59",
+            "host": "http://s25-project-white/api/",
+            "displayName": "newestguy",
+            "github": "",
+            "profileImage": "https://4vector.com/i/free-vector-default-profile-picture_099397_Default_Profile_Picture.png",
+            "web": "http://127.0.0.1:8000/s25-project-white/authors/d2d5d357-fb3e-4120-a635-fe0203815f59",
+            "description": "",
+            "followers_count": 1,
+            "friends_count": 0,
+            "followings_count": 0,
+            "entries_count": 2
+        }
+```
+
+**Display Name Restrictions:**
+- The display name "admin" (case-insensitive) is reserved and cannot be used.
+
+Upon invalid updated information:
+
+```
+HTTP 400 Bad Request
+
+Allow: PUT, GET, OPTIONS
+
+Content-Type: application/json
+
+Vary: Accept
+```
+
+```json
+{
+    "displayName": [
+        "This username is invalid and cannot be used."
+    ],
+    "profileImage": [
+        "The submitted data was not a file. Check the encoding type on the form."
+    ]
+}
+```
+
+**Common Validation Errors:**
+- `"This username is invalid and cannot be used."` - Display name is "admin" (case-insensitive)
+- `"Display name cannot contain any spaces."` - Display name contains spaces
+- `"Display name cannot be longer than 150 characters"` - Display name exceeds length limit
+
+[Rest of the documentation continues with all the other endpoints as provided...]
+
+
 ## Author Followers API
 ### `GET /api/authors/{author_serial}/followers/`
 Get a specific author's followers in the application
